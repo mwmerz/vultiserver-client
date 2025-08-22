@@ -32,17 +32,17 @@ npm install @vultisig/vultiserver-sdk @tanstack/react-query
 ### Basic Usage
 
 ```typescript
-import { VultiServerClient, LibType } from '@vultisig/vultiserver-sdk';
+import { VultiServerClient, LibType } from '@vultisig/vultiserver-sdk'
 
 // Initialize the client
 const client = new VultiServerClient({
-  baseUrl: 'https://api.vultisig.com',
+  baseUrl: 'https://api.vultisig.com/router/',
   timeout: 30000,
-});
+})
 
 // Check server health
-const status = await client.ping();
-console.log(status); // "Vultiserver is running"
+const status = await client.ping()
+console.log(status) // "Vultiserver is running"
 
 // Create a vault
 await client.vault.create({
@@ -53,13 +53,13 @@ await client.vault.create({
   encryption_password: 'strong-password',
   email: 'user@example.com',
   lib_type: LibType.DKLS,
-});
+})
 
 // Check if vault exists
-const exists = await client.vault.exists('0x1234...');
+const exists = await client.vault.exists('0x1234...')
 
 // Get vault data
-const vault = await client.vault.get('0x1234...', 'password');
+const vault = await client.vault.get('0x1234...', 'password')
 
 // Sign messages
 const taskId = await client.vault.sign({
@@ -70,22 +70,22 @@ const taskId = await client.vault.sign({
   derive_path: "m/44'/0'/0'/0/0",
   is_ecdsa: true,
   vault_password: 'password',
-});
+})
 ```
 
 ### React Usage
 
 ```tsx
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { 
-  VultiServerProvider, 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  VultiServerProvider,
   useVultiServerClient,
   useGetVault,
   useCreateVault,
-  LibType 
-} from '@vultisig/vultiserver-sdk/react';
+  LibType,
+} from '@vultisig/vultiserver-sdk/react'
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient()
 
 // Wrap your app with providers
 function App() {
@@ -95,30 +95,30 @@ function App() {
         <VaultManager />
       </VultiServerProvider>
     </QueryClientProvider>
-  );
+  )
 }
 
 // Use hooks in your components
 function VaultManager() {
-  const client = useVultiServerClient();
-  
+  const client = useVultiServerClient()
+
   // Query vault data
   const { data: vault, isLoading } = useGetVault(
     client,
     '0x1234...',
     'password'
-  );
-  
+  )
+
   // Create vault mutation
   const createVault = useCreateVault(client, {
     onSuccess: () => {
-      console.log('Vault created successfully!');
+      console.log('Vault created successfully!')
     },
-    onError: (error) => {
-      console.error('Failed to create vault:', error);
+    onError: error => {
+      console.error('Failed to create vault:', error)
     },
-  });
-  
+  })
+
   const handleCreateVault = () => {
     createVault.mutate({
       name: 'New Vault',
@@ -128,17 +128,17 @@ function VaultManager() {
       encryption_password: 'password',
       email: 'user@example.com',
       lib_type: LibType.DKLS,
-    });
-  };
-  
-  if (isLoading) return <div>Loading...</div>;
-  
+    })
+  }
+
+  if (isLoading) return <div>Loading...</div>
+
   return (
     <div>
       <h1>{vault?.name}</h1>
       <button onClick={handleCreateVault}>Create New Vault</button>
     </div>
-  );
+  )
 }
 ```
 
@@ -159,10 +159,12 @@ const client = new VultiServerClient({
 ### Available Methods
 
 #### Core Methods
+
 - `ping()` - Health check
 - `getDerivedPublicKey()` - Get derived public key
 
 #### Vault Operations
+
 - `vault.create()` - Create a new vault
 - `vault.reshare()` - Reshare an existing vault
 - `vault.migrate()` - Migrate vault from GG20 to DKLS
@@ -197,24 +199,24 @@ const client = new VultiServerClient({
   headers: {
     'X-API-Key': 'your-api-key',
   },
-});
+})
 
 // Add or update headers dynamically
-client.setHeader('Authorization', 'Bearer token');
-client.removeHeader('X-API-Key');
+client.setHeader('Authorization', 'Bearer token')
+client.removeHeader('X-API-Key')
 ```
 
 ### Error Handling
 
 ```typescript
-import { VultiServerError } from '@vultisig/vultiserver-sdk';
+import { VultiServerError } from '@vultisig/vultiserver-sdk'
 
 try {
-  await client.vault.create(request);
+  await client.vault.create(request)
 } catch (error) {
   if (error instanceof VultiServerError) {
-    console.error('Status:', error.statusCode);
-    console.error('Response:', error.response);
+    console.error('Status:', error.statusCode)
+    console.error('Response:', error.response)
   }
 }
 ```
@@ -222,29 +224,29 @@ try {
 ### Abort Requests
 
 ```typescript
-const controller = new AbortController();
+const controller = new AbortController()
 
 // Start request with abort signal
 client.vault.get('0x...', 'password', {
   signal: controller.signal,
-});
+})
 
 // Cancel the request
-controller.abort();
+controller.abort()
 ```
 
 ## Node.js REPL Usage
 
 ```javascript
 // In Node.js REPL
-const { VultiServerClient, LibType } = require('@vultisig/vultiserver-sdk');
+const { VultiServerClient, LibType } = require('@vultisig/vultiserver-sdk')
 
 const client = new VultiServerClient({
-  baseUrl: 'http://localhost:8080'
-});
+  baseUrl: 'http://localhost:8080',
+})
 
 // Use async/await with top-level await (Node 14.8+)
-await client.ping();
+await client.ping()
 ```
 
 ## TypeScript Support
@@ -258,7 +260,7 @@ import type {
   KeysignRequest,
   LibType,
   ReshareType,
-} from '@vultisig/vultiserver-sdk';
+} from '@vultisig/vultiserver-sdk'
 ```
 
 ## Contributing

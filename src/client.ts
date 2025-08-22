@@ -1,5 +1,5 @@
-import { HttpClient } from './utils/http';
-import { encodeBase64 } from './utils/base64';
+import { HttpClient } from './utils/http'
+import { encodeBase64 } from './utils/base64'
 import {
   VultiServerConfig,
   RequestOptions,
@@ -10,20 +10,20 @@ import {
   KeysignRequest,
   VaultResendRequest,
   GetDerivedPublicKeyParams,
-} from './types';
+} from './types'
 
 /**
  * VultiServer API Client
- * 
+ *
  * Main client class for interacting with the VultiServer API.
  * Provides methods for vault management and cryptographic operations.
  */
 export class VultiServerClient {
-  private httpClient: HttpClient;
+  private httpClient: HttpClient
 
   /**
    * Initialize a new VultiServer client
-   * 
+   *
    * @param config - Configuration options for the client
    * @example
    * ```typescript
@@ -40,12 +40,12 @@ export class VultiServerClient {
       timeout: config.timeout,
       retryAttempts: config.retryAttempts,
       retryDelay: config.retryDelay,
-    });
+    })
   }
 
   /**
    * Health check endpoint
-   * 
+   *
    * @param options - Optional request options
    * @returns Promise resolving to server status message
    * @example
@@ -55,12 +55,12 @@ export class VultiServerClient {
    * ```
    */
   async ping(options?: RequestOptions): Promise<string> {
-    return this.httpClient.get<string>('/ping', options);
+    return this.httpClient.get<string>('/ping', options)
   }
 
   /**
    * Get derived public key from base public key and derivation path
-   * 
+   *
    * @param params - Parameters for key derivation
    * @param options - Optional request options
    * @returns Promise resolving to derived public key
@@ -81,16 +81,16 @@ export class VultiServerClient {
       publicKey: params.publicKey,
       hexChainCode: params.hexChainCode,
       derivePath: params.derivePath,
-    };
-    
-    if (params.isEdDSA !== undefined) {
-      queryParams.isEdDSA = params.isEdDSA;
     }
-    
+
+    if (params.isEdDSA !== undefined) {
+      queryParams.isEdDSA = params.isEdDSA
+    }
+
     return this.httpClient.get<string>('/getDerivedPublicKey', {
       ...options,
       params: queryParams,
-    });
+    })
   }
 
   /**
@@ -99,7 +99,7 @@ export class VultiServerClient {
   vault = {
     /**
      * Create a new vault
-     * 
+     *
      * @param request - Vault creation request parameters
      * @param options - Optional request options
      * @returns Promise resolving when vault is created
@@ -120,12 +120,12 @@ export class VultiServerClient {
       request: VaultCreateRequest,
       options?: RequestOptions
     ): Promise<void> => {
-      await this.httpClient.post('/vault/create', request, options);
+      await this.httpClient.post('/vault/create', request, options)
     },
 
     /**
      * Reshare an existing vault
-     * 
+     *
      * @param request - Reshare request parameters
      * @param options - Optional request options
      * @returns Promise resolving when reshare is complete
@@ -143,12 +143,12 @@ export class VultiServerClient {
       request: ReshareRequest,
       options?: RequestOptions
     ): Promise<void> => {
-      await this.httpClient.post('/vault/reshare', request, options);
+      await this.httpClient.post('/vault/reshare', request, options)
     },
 
     /**
      * Migrate a vault from GG20 to DKLS
-     * 
+     *
      * @param request - Migration request parameters
      * @param options - Optional request options
      * @returns Promise resolving when migration is complete
@@ -167,12 +167,12 @@ export class VultiServerClient {
       request: MigrationRequest,
       options?: RequestOptions
     ): Promise<void> => {
-      await this.httpClient.post('/vault/migrate', request, options);
+      await this.httpClient.post('/vault/migrate', request, options)
     },
 
     /**
      * Get vault data by public key
-     * 
+     *
      * @param publicKeyECDSA - ECDSA public key (66 characters hex)
      * @param password - Vault password
      * @param options - Optional request options
@@ -180,7 +180,7 @@ export class VultiServerClient {
      * @example
      * ```typescript
      * const vault = await client.vault.get(
-     *   '0x1234...', 
+     *   '0x1234...',
      *   'password'
      * );
      * ```
@@ -193,16 +193,16 @@ export class VultiServerClient {
       const headers = {
         ...options?.headers,
         'x-password': encodeBase64(password),
-      };
+      }
       return this.httpClient.get<VaultGetResponse>(
         `/vault/get/${publicKeyECDSA}`,
         { ...options, headers }
-      );
+      )
     },
 
     /**
      * Check if a vault exists
-     * 
+     *
      * @param publicKeyECDSA - ECDSA public key (66 characters hex)
      * @param options - Optional request options
      * @returns Promise resolving to boolean indicating existence
@@ -216,16 +216,16 @@ export class VultiServerClient {
       options?: RequestOptions
     ): Promise<boolean> => {
       try {
-        await this.httpClient.get(`/vault/exist/${publicKeyECDSA}`, options);
-        return true;
+        await this.httpClient.get(`/vault/exist/${publicKeyECDSA}`, options)
+        return true
       } catch {
-        return false;
+        return false
       }
     },
 
     /**
      * Sign messages using the vault's key
-     * 
+     *
      * @param request - Keysign request parameters
      * @param options - Optional request options
      * @returns Promise resolving to task ID
@@ -246,12 +246,12 @@ export class VultiServerClient {
       request: KeysignRequest,
       options?: RequestOptions
     ): Promise<string> => {
-      return this.httpClient.post<string>('/vault/sign', request, options);
+      return this.httpClient.post<string>('/vault/sign', request, options)
     },
 
     /**
      * Resend vault email with code
-     * 
+     *
      * @param request - Resend request parameters
      * @param options - Optional request options
      * @returns Promise resolving when email is sent
@@ -268,12 +268,12 @@ export class VultiServerClient {
       request: VaultResendRequest,
       options?: RequestOptions
     ): Promise<void> => {
-      await this.httpClient.post('/vault/resend', request, options);
+      await this.httpClient.post('/vault/resend', request, options)
     },
 
     /**
      * Verify email code
-     * 
+     *
      * @param publicKeyECDSA - ECDSA public key (66 characters hex)
      * @param code - Verification code
      * @param options - Optional request options
@@ -292,17 +292,17 @@ export class VultiServerClient {
         await this.httpClient.get(
           `/vault/verify/${publicKeyECDSA}/${code}`,
           options
-        );
-        return true;
+        )
+        return true
       } catch {
-        return false;
+        return false
       }
     },
-  };
+  }
 
   /**
    * Set a custom header for all requests
-   * 
+   *
    * @param key - Header key
    * @param value - Header value
    * @example
@@ -311,12 +311,12 @@ export class VultiServerClient {
    * ```
    */
   setHeader(key: string, value: string): void {
-    this.httpClient.setHeader(key, value);
+    this.httpClient.setHeader(key, value)
   }
 
   /**
    * Remove a custom header
-   * 
+   *
    * @param key - Header key to remove
    * @example
    * ```typescript
@@ -324,6 +324,6 @@ export class VultiServerClient {
    * ```
    */
   removeHeader(key: string): void {
-    this.httpClient.removeHeader(key);
+    this.httpClient.removeHeader(key)
   }
 }

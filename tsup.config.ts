@@ -1,11 +1,11 @@
-import { defineConfig } from 'tsup';
+import { defineConfig } from 'tsup'
 
 export default defineConfig([
   {
     entry: {
       index: 'src/index.ts',
     },
-    format: ['cjs', 'esm'],
+    format: ['esm'],
     dts: true,
     clean: true,
     sourcemap: true,
@@ -18,7 +18,7 @@ export default defineConfig([
     entry: {
       'react/index': 'src/react/index.ts',
     },
-    format: ['cjs', 'esm'],
+    format: ['esm'],
     dts: true,
     clean: false,
     sourcemap: true,
@@ -27,4 +27,4 @@ export default defineConfig([
     splitting: false,
     external: ['react', '@tanstack/react-query'],
   },
-]);
+])

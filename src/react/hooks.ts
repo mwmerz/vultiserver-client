@@ -4,8 +4,8 @@ import {
   UseQueryOptions,
   UseMutationOptions,
   useQueryClient,
-} from '@tanstack/react-query';
-import { VultiServerClient } from '../client';
+} from '@tanstack/react-query'
+import { VultiServerClient } from '../client'
 import {
   VaultCreateRequest,
   VaultGetResponse,
@@ -14,8 +14,7 @@ import {
   KeysignRequest,
   VaultResendRequest,
   GetDerivedPublicKeyParams,
-  RequestOptions,
-} from '../types';
+} from '../types'
 
 /**
  * React Query key factory for VultiServer queries
@@ -23,14 +22,16 @@ import {
 export const vaultKeys = {
   all: ['vault'] as const,
   get: (publicKey: string) => [...vaultKeys.all, 'get', publicKey] as const,
-  exists: (publicKey: string) => [...vaultKeys.all, 'exists', publicKey] as const,
-  derivedKey: (params: GetDerivedPublicKeyParams) => ['derivedKey', params] as const,
+  exists: (publicKey: string) =>
+    [...vaultKeys.all, 'exists', publicKey] as const,
+  derivedKey: (params: GetDerivedPublicKeyParams) =>
+    ['derivedKey', params] as const,
   ping: () => ['ping'] as const,
-};
+}
 
 /**
  * Hook to check server health
- * 
+ *
  * @param client - VultiServer client instance
  * @param options - React Query options
  * @returns Query result with server status
@@ -47,12 +48,12 @@ export function usePing(
     queryKey: vaultKeys.ping(),
     queryFn: () => client.ping(),
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to get derived public key
- * 
+ *
  * @param client - VultiServer client instance
  * @param params - Key derivation parameters
  * @param options - React Query options
@@ -76,12 +77,12 @@ export function useGetDerivedPublicKey(
     queryFn: () => client.getDerivedPublicKey(params),
     enabled: !!params.publicKey && !!params.hexChainCode && !!params.derivePath,
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to get vault data
- * 
+ *
  * @param client - VultiServer client instance
  * @param publicKeyECDSA - ECDSA public key
  * @param password - Vault password
@@ -96,19 +97,22 @@ export function useGetVault(
   client: VultiServerClient,
   publicKeyECDSA: string,
   password: string,
-  options?: Omit<UseQueryOptions<VaultGetResponse, Error>, 'queryKey' | 'queryFn'>
+  options?: Omit<
+    UseQueryOptions<VaultGetResponse, Error>,
+    'queryKey' | 'queryFn'
+  >
 ) {
   return useQuery({
     queryKey: vaultKeys.get(publicKeyECDSA),
     queryFn: () => client.vault.get(publicKeyECDSA, password),
     enabled: !!publicKeyECDSA && !!password,
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to check if vault exists
- * 
+ *
  * @param client - VultiServer client instance
  * @param publicKeyECDSA - ECDSA public key
  * @param options - React Query options
@@ -128,12 +132,12 @@ export function useVaultExists(
     queryFn: () => client.vault.exists(publicKeyECDSA),
     enabled: !!publicKeyECDSA,
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to create a new vault
- * 
+ *
  * @param client - VultiServer client instance
  * @param options - React Mutation options
  * @returns Mutation object
@@ -142,7 +146,7 @@ export function useVaultExists(
  * const createVault = useCreateVault(client, {
  *   onSuccess: () => console.log('Vault created!')
  * });
- * 
+ *
  * createVault.mutate({
  *   name: 'My Vault',
  *   // ... other parameters
@@ -153,28 +157,28 @@ export function useCreateVault(
   client: VultiServerClient,
   options?: UseMutationOptions<void, Error, VaultCreateRequest>
 ) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (request: VaultCreateRequest) => client.vault.create(request),
     onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: vaultKeys.all });
-      options?.onSuccess?.(data, variables, context);
+      queryClient.invalidateQueries({ queryKey: vaultKeys.all })
+      options?.onSuccess?.(data, variables, context)
     },
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to reshare a vault
- * 
+ *
  * @param client - VultiServer client instance
  * @param options - React Mutation options
  * @returns Mutation object
  * @example
  * ```tsx
  * const reshareVault = useReshareVault(client);
- * 
+ *
  * reshareVault.mutate({
  *   public_key: '0x...',
  *   // ... other parameters
@@ -185,28 +189,30 @@ export function useReshareVault(
   client: VultiServerClient,
   options?: UseMutationOptions<void, Error, ReshareRequest>
 ) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (request: ReshareRequest) => client.vault.reshare(request),
     onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: vaultKeys.get(variables.public_key) });
-      options?.onSuccess?.(data, variables, context);
+      queryClient.invalidateQueries({
+        queryKey: vaultKeys.get(variables.public_key),
+      })
+      options?.onSuccess?.(data, variables, context)
     },
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to migrate a vault from GG20 to DKLS
- * 
+ *
  * @param client - VultiServer client instance
  * @param options - React Mutation options
  * @returns Mutation object
  * @example
  * ```tsx
  * const migrateVault = useMigrateVault(client);
- * 
+ *
  * migrateVault.mutate({
  *   public_key: '0x...',
  *   // ... other parameters
@@ -217,21 +223,23 @@ export function useMigrateVault(
   client: VultiServerClient,
   options?: UseMutationOptions<void, Error, MigrationRequest>
 ) {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (request: MigrationRequest) => client.vault.migrate(request),
     onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: vaultKeys.get(variables.public_key) });
-      options?.onSuccess?.(data, variables, context);
+      queryClient.invalidateQueries({
+        queryKey: vaultKeys.get(variables.public_key),
+      })
+      options?.onSuccess?.(data, variables, context)
     },
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to sign messages
- * 
+ *
  * @param client - VultiServer client instance
  * @param options - React Mutation options
  * @returns Mutation object with task ID in data
@@ -240,7 +248,7 @@ export function useMigrateVault(
  * const signMessages = useSignMessages(client, {
  *   onSuccess: (taskId) => console.log('Task ID:', taskId)
  * });
- * 
+ *
  * signMessages.mutate({
  *   public_key: '0x...',
  *   messages: ['message1'],
@@ -255,19 +263,19 @@ export function useSignMessages(
   return useMutation({
     mutationFn: (request: KeysignRequest) => client.vault.sign(request),
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to resend vault email
- * 
+ *
  * @param client - VultiServer client instance
  * @param options - React Mutation options
  * @returns Mutation object
  * @example
  * ```tsx
  * const resendEmail = useResendVaultEmail(client);
- * 
+ *
  * resendEmail.mutate({
  *   public_key_ecdsa: '0x...',
  *   password: 'password',
@@ -280,14 +288,15 @@ export function useResendVaultEmail(
   options?: UseMutationOptions<void, Error, VaultResendRequest>
 ) {
   return useMutation({
-    mutationFn: (request: VaultResendRequest) => client.vault.resendEmail(request),
+    mutationFn: (request: VaultResendRequest) =>
+      client.vault.resendEmail(request),
     ...options,
-  });
+  })
 }
 
 /**
  * Hook to verify email code
- * 
+ *
  * @param client - VultiServer client instance
  * @param options - React Mutation options
  * @returns Mutation object with boolean result
@@ -298,7 +307,7 @@ export function useResendVaultEmail(
  *     if (verified) console.log('Code verified!');
  *   }
  * });
- * 
+ *
  * verifyCode.mutate({
  *   publicKeyECDSA: '0x...',
  *   code: '1234'
@@ -307,11 +316,15 @@ export function useResendVaultEmail(
  */
 export function useVerifyCode(
   client: VultiServerClient,
-  options?: UseMutationOptions<boolean, Error, { publicKeyECDSA: string; code: string }>
+  options?: UseMutationOptions<
+    boolean,
+    Error,
+    { publicKeyECDSA: string; code: string }
+  >
 ) {
   return useMutation({
-    mutationFn: ({ publicKeyECDSA, code }) => 
+    mutationFn: ({ publicKeyECDSA, code }) =>
       client.vault.verifyCode(publicKeyECDSA, code),
     ...options,
-  });
+  })
 }
